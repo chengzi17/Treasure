@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>寻宝游戏</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        padding: 20px;
+        background-color: #cfe3f5;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      p {
+        margin: 10px 0;
+        padding: 10px;
+        background-color: #d7d3c8;
+        border-radius: 5px;
+        border: 1px solid #6b3838;
+        max-width: 500px;
+        text-align: center;
+        opacity: 0; /* 初始状态为透明 */
+        animation: fadeIn 1s forwards; /* 应用 fadeIn 动画，1秒为一个周期， forwards 保持动画结束状态 */
+      }
+
+      .message {
+        font-size: 18px;
+        color: #333;
+      }
+
+      .error {
+        color: red;
+      }
+
+      .animation {
+        margin-top: 20px;
+        padding: 20px;
+        background: url("https://pic.616pic.com/ys_bnew_img/00/34/68/MUcMqJX84e.jpg")
+          center center;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        width: 500px;
+        height: 300px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        position: relative;
+      }
+
+      .animation img {
+        width: 100px;
+        height: 100px;
+        margin: 10px;
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        animation: move 4s forwards; /* 应用 move 动画，4秒为一个周期， forwards 保持动画结束状态 */
+      }
+
+      .animation .status {
+        font-size: 16px;
+        color: #333;
+      }
+
+      .restart-button {
+        margin-top: 20px;
+        padding: 10px 20px;
+        font-size: 16px;
+        color: #fff;
+        background-color: #007bff;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        animation: fadeIn 1s forwards; /* 应用 fadeIn 动画，1秒为一个周期， forwards 保持动画结束状态 */
+      }
+
+      .restart-button:hover {
+        background-color: #0056b3;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes move {
+        0% {
+          left: 0;
+          bottom: 0;
+        }
+        25% {
+          left: 50%;
+          bottom: 0;
+        }
+        50% {
+          left: 50%;
+          bottom: 50%;
+        }
+        75% {
+          left: 0;
+          bottom: 50%;
+        }
+        100% {
+          left: 0;
+          bottom: 0;
+        }
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>寻宝游戏</h1>
+    <div id="messages" class="animation">
+      <img id="treasure-guy" src="cen.jpg" alt="寻宝小人" />
+      <div id="status" class="status">让我们开始寻宝之旅...</div>
+    </div>
+    <div id="messages-content"></div>
+    <button id="restart-button" class="restart-button">重新开始</button>
+
+    <script>
+      // 模拟宝藏地图API
+      class TreasureMap {
+        static async getInitialClue() {
+          return new Promise((resolve) => {
+            setTimeout(() => {
+              resolve("在古老的图书馆里找到了第一个线索...");
+            }, 1000);
+          });
+        }
+
+        static async decodeAncientScript(clue) {
+          return new Promise((resolve, reject) => {
+            setTimeout(() => {
+              if (!clue) {
+                reject("没有线索可以解码!");
+              }
+              resolve("解码成功!宝藏在一座古老的神庙中...");
+            }, 1500);
+          });
+        }
+
+        static async searchTemple(location) {
+          return new Promise((resolve, reject) => {
+            setTimeout(() => {
+              const random = Math.random();
+              if (random < 0.5) {
+                reject("糟糕!遇到了神庙守卫!");
+              }
+              resolve("找到了一个神秘的箱子...");
+            }, 2000);
+          });
+        }
+
+        static async openTreasureBox() {
+          return new Promise((resolve) => {
+            setTimeout(() => {
+              resolve("恭喜!你找到了传说中的宝藏!");
+            }, 1000);
+          });
+        }
+      }
+
+      async function findTreasureWithPromises() {
+        const statusElement = document.getElementById("status");
+        const messagesContent = document.getElementById("messages-content");
+        const treasureGuy = document.getElementById("treasure-guy");
+
+        messagesContent.innerHTML = ""; // 清空之前的寻宝过程内容
+        treasureGuy.style.animation = "move 4s forwards"; // 应用 move 动画
+
+        try {
+          let clue = await TreasureMap.getInitialClue();
+          console.log(clue);
+          statusElement.innerHTML = clue;
+          messagesContent.innerHTML += `<p class="message">${clue}</p>`;
+
+          clue = await TreasureMap.decodeAncientScript(clue);
+          console.log(clue);
+          statusElement.innerHTML = clue;
+          messagesContent.innerHTML += `<p class="message">${clue}</p>`;
+
+          let location = await TreasureMap.searchTemple(clue);
+          console.log(location);
+          statusElement.innerHTML = location;
+          messagesContent.innerHTML += `<p class="message">${location}</p>`;
+
+          let box = await TreasureMap.openTreasureBox();
+          console.log(box);
+          statusElement.innerHTML = box;
+          messagesContent.innerHTML += `<p class="message">${box}</p>`;
+
+          // 更新动画图片
+          treasureGuy.src =
+            "https://bpic.588ku.com/element_list_pic/19/09/11/0813f8b3043bf74e397e5104edb76a9b.jpg";
+          treasureGuy.style.animation = "pulse 2s infinite"; // 应用 pulse 动画，无限循环
+        } catch (error) {
+          console.error("任务失败:", error);
+          statusElement.innerHTML = `任务失败: ${error}`;
+          messagesContent.innerHTML += `<p class="error">${error}</p>`;
+
+          // 更新动画图片
+          treasureGuy.src =
+            "https://img.cgmodel.com/image/2024/0617/cover/114316-932411549.jpg";
+          treasureGuy.style.animation = "pulse 2s infinite"; // 应用 pulse 动画，无限循环
+        }
+      }
+
+      function restartTreasureGame() {
+        const statusElement = document.getElementById("status");
+        const treasureGuy = document.getElementById("treasure-guy");
+
+        // 重置状态信息
+        statusElement.innerHTML = "让我们开始寻宝之旅...";
+        treasureGuy.src = "cen.jpg"; // 重置为初始图片
+        treasureGuy.style.animation = ""; // 清空动画
+
+        // 清空之前的寻宝过程内容
+        document.getElementById("messages-content").innerHTML = "";
+
+        // 重新开始寻宝过程
+        findTreasureWithPromises();
+      }
+
+      document
+        .getElementById("restart-button")
+        .addEventListener("click", restartTreasureGame);
+
+      // 初始运行寻宝游戏
+      findTreasureWithPromises();
+    </script>
+  </body>
+</html>
